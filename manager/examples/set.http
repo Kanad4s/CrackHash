@@ -1,0 +1,11 @@
+POST http://localhost:8080/api/hash/crack
+Content-Type: application/json
+
+{
+  "hash": "5d41402abc4b2a76b9719d911017c592",
+  "maxLength": 5
+}
+
+
+### Get Status
+GET http://localhost:8080/api/hash/status?requestId=e36cd7ba-25a1-4813-ad4f-7070153c0e25

@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CrackHash Web</title>
+    <style>
+        :root {
+            --bg: #0b1020;
+            --panel: #151c33;
+            --panel-2: #1c2645;
+            --text: #e8ecf4;
+            --muted: #aab3c5;
+            --accent: #5ea1ff;
+            --success: #2ecc71;
+            --warn: #f1c40f;
+            --error: #e74c3c;
+            --border: #2c3963;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(180deg, #0b1020 0%, #101933 100%);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 32px 16px 48px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 32px;
+        }
+
+        .subtitle {
+            margin-bottom: 24px;
+            color: var(--muted);
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.25);
+        }
+
+        .grid {
+            display: grid;
+            gap: 16px;
+        }
+
+        .grid-2 {
+            grid-template-columns: 1fr 180px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            background: var(--panel-2);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(94, 161, 255, 0.15);
+        }
+
+        button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        button:hover {
+            filter: brightness(1.08);
+        }
+
+        button.secondary {
+            background: #34456f;
+        }
+
+        button.warn {
+            background: var(--warn);
+            color: #111;
+        }
+
+        .actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .row {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-weight: bold;
+            font-size: 13px;
+            border: 1px solid transparent;
+        }
+
+        .status-IN_PROGRESS {
+            background: rgba(241, 196, 15, 0.15);
+            color: #f4d35e;
+            border-color: rgba(241, 196, 15, 0.35);
+        }
+
+        .status-READY {
+            background: rgba(46, 204, 113, 0.15);
+            color: #7bed9f;
+            border-color: rgba(46, 204, 113, 0.35);
+        }
+
+        .status-ERROR {
+            background: rgba(231, 76, 60, 0.15);
+            color: #ff8a80;
+            border-color: rgba(231, 76, 60, 0.35);
+        }
+
+        .output {
+            margin-top: 16px;
+            background: #0d1428;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px;
+            min-height: 60px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: #dfe6f7;
+        }
+
+        .muted {
+            color: var(--muted);
+        }
+
+        .result-list {
+            margin: 8px 0 0;
+            padding-left: 20px;
+        }
+
+        .small {
+            font-size: 13px;
+        }
+
+        .error-text {
+            color: #ff8a80;
+        }
+
+        .success-text {
+            color: #7bed9f;
+        }
+
+        .footer-note {
+            margin-top: 10px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        code {
+            background: rgba(255,255,255,0.08);
+            padding: 2px 6px;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 700px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>CrackHash Web</h1>
+    <div class="subtitle">
+        Веб-клиент для менеджера brute-force MD5
+    </div>
+
+    <div class="card">
+        <h2>1. Создать задачу</h2>
+        <div class="grid grid-2">
+            <div>
+                <label for="hashInput">MD5 hash</label>
+                <input
+                        id="hashInput"
+                        type="text"
+                        placeholder="e2fc714c4727ee9395f324cd2e7f331f"
+                        value="e2fc714c4727ee9395f324cd2e7f331f"
+                />
+            </div>
+            <div>
+                <label for="maxLengthInput">Max length</label>
+                <input
+                        id="maxLengthInput"
+                        type="number"
+                        min="1"
+                        max="32"
+                        value="4"
+                />
+            </div>
+        </div>
+
+        <div class="actions">
+            <button id="createBtn">Отправить в manager</button>
+            <button id="fillExample1Btn" class="secondary">Пример: abcd</button>
+            <button id="fillExample2Btn" class="secondary">Пример: xyz24</button>
+        </div>
+
+        <div class="output" id="createOutput">Здесь появится ответ менеджера...</div>
+        <div class="footer-note">
+            Endpoint: <code>POST /api/hash/crack</code>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>2. Проверить статус</h2>
+
+        <label for="requestIdInput">Request ID</label>
+        <input
+                id="requestIdInput"
+                type="text"
+                placeholder="730a04e6-4de9-41f9-9d5b-53b88b17afac"
+        />
+
+        <div class="actions">
+            <button id="statusBtn">Получить статус</button>
+            <button id="autoPollBtn" class="warn">Автоопрос: ВКЛ</button>
+            <button id="stopPollBtn" class="secondary">Остановить автоопрос</button>
+        </div>
+
+        <div class="output" id="statusOutput">Здесь появится статус задачи...</div>
+        <div class="footer-note">
+            Endpoint: <code>GET /api/hash/status?requestId=...</code>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = "http://localhost:8080";
+
+    const hashInput = document.getElementById("hashInput");
+    const maxLengthInput = document.getElementById("maxLengthInput");
+    const createBtn = document.getElementById("createBtn");
+    const createOutput = document.getElementById("createOutput");
+
+    const requestIdInput = document.getElementById("requestIdInput");
+    const statusBtn = document.getElementById("statusBtn");
+    const statusOutput = document.getElementById("statusOutput");
+
+    const autoPollBtn = document.getElementById("autoPollBtn");
+    const stopPollBtn = document.getElementById("stopPollBtn");
+
+    const fillExample1Btn = document.getElementById("fillExample1Btn");
+    const fillExample2Btn = document.getElementById("fillExample2Btn");
+
+    let pollInterval = null;
+    let autoPollEnabled = true;
+
+    function isValidMd5(hash) {
+        return /^[a-fA-F0-9]{32}$/.test(hash);
+    }
+
+    function setCreateOutput(text) {
+        createOutput.textContent = text;
+    }
+
+    function setStatusHtml(html) {
+        statusOutput.innerHTML = html;
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+    }
+
+    async function createTask() {
+        const hash = hashInput.value.trim();
+        const maxLength = Number(maxLengthInput.value);
+
+        if (!isValidMd5(hash)) {
+            setCreateOutput("Ошибка: hash должен быть MD5 из 32 hex-символов.");
+            return;
+        }
+
+        if (!Number.isInteger(maxLength) || maxLength < 1 || maxLength > 32) {
+            setCreateOutput("Ошибка: maxLength должен быть целым числом от 1 до 32.");
+            return;
+        }
+
+        setCreateOutput("Отправка запроса...");
+
+        try {
+            const response = await fetch(`${API_BASE}/api/hash/crack`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    hash,
+                    maxLength
+                })
+            });
+
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                setCreateOutput(
+                    `Ошибка ${response.status}: ${data.message || "Не удалось создать задачу"}`
+                );
+                return;
+            }
+
+            const requestId = data.requestId;
+            requestIdInput.value = requestId || "";
+
+            setCreateOutput(
+                `Задача успешно создана.\nrequestId: ${requestId}`
+            );
+
+            if (autoPollEnabled && requestId) {
+                startPolling();
+            }
+        } catch (error) {
+            setCreateOutput(`Ошибка сети: ${error.message}`);
+        }
+    }
+
+    async function fetchStatus() {
+        const requestId = requestIdInput.value.trim();
+
+        if (!requestId) {
+            setStatusHtml('<span class="error-text">Введите requestId.</span>');
+            return;
+        }
+
+        setStatusHtml("Получение статуса...");
+
+        try {
+            const response = await fetch(
+                `${API_BASE}/api/hash/status?requestId=${encodeURIComponent(requestId)}`
+            );
+
+            const data = await response.json().catch(() => ({}));
+
+            if (!response.ok) {
+                setStatusHtml(
+                    `<span class="error-text">Ошибка ${response.status}: ${escapeHtml(data.message || "Не удалось получить статус")}</span>`
+                );
+                return;
+            }
+
+            const status = data.status;
+            const words = data.data;
+
+            let html = `
+          <div class="row">
+            <strong>Request ID:</strong>
+            <code>${escapeHtml(requestId)}</code>
+          </div>
+          <div style="margin-top: 10px;">
+            <span class="status-badge status-${escapeHtml(status)}">${escapeHtml(status)}</span>
+          </div>
+        `;
+
+            if (status === "READY") {
+                if (Array.isArray(words) && words.length > 0) {
+                    html += `
+              <div style="margin-top: 14px;" class="success-text"><strong>Найденные слова:</strong></div>
+              <ul class="result-list">
+                ${words.map(w => `<li><code>${escapeHtml(w)}</code></li>`).join("")}
+              </ul>
+            `;
+                } else {
+                    html += `
+              <div style="margin-top: 14px;" class="muted">
+                Статус READY, но массив результатов пуст.
+              </div>
+            `;
+                }
+                stopPolling();
+            } else if (status === "IN_PROGRESS") {
+                html += `
+            <div style="margin-top: 14px;" class="muted">
+              Задача всё ещё обрабатывается...
+            </div>
+          `;
+            } else if (status === "ERROR") {
+                html += `
+            <div style="margin-top: 14px;" class="error-text">
+              Обработка завершилась ошибкой.
+            </div>
+          `;
+                stopPolling();
+            }
+
+            html += `
+          <div style="margin-top: 14px;" class="small muted">
+            Последнее обновление: ${new Date().toLocaleTimeString()}
+          </div>
+        `;
+
+            setStatusHtml(html);
+        } catch (error) {
+            setStatusHtml(`<span class="error-text">Ошибка сети: ${escapeHtml(error.message)}</span>`);
+        }
+    }
+
+    function startPolling() {
+        stopPolling();
+        fetchStatus();
+        pollInterval = setInterval(fetchStatus, 3000);
+        autoPollEnabled = true;
+        autoPollBtn.textContent = "Автоопрос: ВКЛ";
+    }
+
+    function stopPolling() {
+        if (pollInterval) {
+            clearInterval(pollInterval);
+            pollInterval = null;
+        }
+    }
+
+    fillExample1Btn.addEventListener("click", () => {
+        hashInput.value = "e2fc714c4727ee9395f324cd2e7f331f";
+        maxLengthInput.value = 4;
+    });
+
+    fillExample2Btn.addEventListener("click", () => {
+        hashInput.value = "ea138386344970140e9a7d77830c1abd";
+        maxLengthInput.value = 5;
+    });
+
+    createBtn.addEventListener("click", createTask);
+    statusBtn.addEventListener("click", fetchStatus);
+
+    autoPollBtn.addEventListener("click", () => {
+        autoPollEnabled = true;
+        startPolling();
+    });
+
+    stopPollBtn.addEventListener("click", () => {
+        autoPollEnabled = false;
+        stopPolling();
+        autoPollBtn.textContent = "Автоопрос: ВЫКЛ";
+    });
+</script>
+</body>
+</html>
